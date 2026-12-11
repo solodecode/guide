@@ -504,16 +504,33 @@ function renderVariantControls() {
 
 // === РЕНДЕР ЭКИПИРОВКИ (ВСЕ ПАНЕЛИ С HIDDEN="UNTIL-FOUND") ===
 function renderEquipmentCard(item, extraClass = "") {
-  const ttKey = item.glossaryId
-    ? registerGlossaryTooltip(item.glossaryId)
-    : registerTooltip({
-        ru: item.ru,
-        en: item.en,
-        kind: item.rarity || "rare",
-        base: item.baseRu ? `${item.baseRu} (${item.baseEn || ""})` : item.typeRu || "",
-        mods: item.modsRu || [],
-        note: item.reqRu || "",
-      });
+  let ttKey;
+  if (item.glossaryId && GLOSSARY[item.glossaryId]) {
+    const entry = GLOSSARY[item.glossaryId];
+    const baseParts = [];
+    if (entry.baseRu) baseParts.push(`${entry.baseRu} (${entry.baseEn})`);
+    if (item.reqRu) baseParts.push(item.reqRu);
+    const noteParts = [item.slotNoteRu, entry.noteRu].filter(Boolean);
+    ttKey = registerTooltip({
+      ru: item.ru || entry.ru,
+      en: entry.en,
+      kind: entry.kind,
+      base: baseParts.join(" · "),
+      desc: entry.descRu || "",
+      mods: entry.modsRu || item.modsRu || [],
+      note: noteParts.join(" "),
+      poe2db: entry.poe2db || "",
+    });
+  } else {
+    ttKey = registerTooltip({
+      ru: item.ru,
+      en: item.en,
+      kind: item.rarity || "rare",
+      base: item.baseRu ? `${item.baseRu}${item.baseEn && item.baseEn !== item.baseRu ? ` (${item.baseEn})` : ""}` : item.typeRu || "",
+      mods: item.modsRu || [],
+      note: [item.reqRu, item.slotNoteRu].filter(Boolean).join(" · "),
+    });
+  }
 
   const prioHtml = item.priority
     ? `<span class="prio-pill" title="Приоритет покупки/апгрейда #${item.priority}">#${item.priority}</span>`
@@ -581,15 +598,20 @@ function renderEquipmentSection() {
       `
       : "";
 
+    const tipHtml = eq.tipRu
+      ? `<div class="notes-box" style="margin-block-end:4px"><p style="font-size:13px; color:var(--ink-secondary)">${escapeHtml(eq.tipRu)}</p></div>`
+      : "";
+
     return `
       <div role="tabpanel" id="eq-panel-${v.id}" data-variant-panel="${v.id}" ${hiddenAttr}>
         <div class="panel-inner">
+          ${tipHtml}
           <div class="weapon-sets-bar">
             <span class="muted-note">Наведите на любой слот для английского названия, всех свойств и копирования. Номер <strong>#1–#10</strong> — приоритет апгрейда.</span>
             <div class="weapon-set-switcher" role="group" aria-label="Набор оружия">
-              <button type="button" class="wset-btn ${state.weaponSet === "set1" ? "is-active" : ""}" data-wset="set1">Набор I (Меч)</button>
-              <button type="button" class="wset-btn ${state.weaponSet === "set2" ? "is-active" : ""}" data-wset="set2">Набор II (Кинжал)</button>
-              <button type="button" class="wset-btn ${state.weaponSet === "set3" ? "is-active" : ""}" data-wset="set3">Набор III (Огонь)</button>
+              <button type="button" class="wset-btn ${state.weaponSet === "set1" ? "is-active" : ""}" aria-pressed="${state.weaponSet === "set1"}" data-wset="set1">Набор I (Меч)</button>
+              <button type="button" class="wset-btn ${state.weaponSet === "set2" ? "is-active" : ""}" aria-pressed="${state.weaponSet === "set2"}" data-wset="set2">Набор II (Кинжал)</button>
+              <button type="button" class="wset-btn ${state.weaponSet === "set3" ? "is-active" : ""}" aria-pressed="${state.weaponSet === "set3"}" data-wset="set3">Набор III (Огонь)</button>
             </div>
           </div>
 
@@ -614,7 +636,9 @@ function renderEquipmentSection() {
     saveState();
 
     container.querySelectorAll("[data-wset]").forEach((b) => {
-      b.classList.toggle("is-active", b.dataset.wset === state.weaponSet);
+      const active = b.dataset.wset === state.weaponSet;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-pressed", String(active));
     });
     container.querySelectorAll("[data-weapon-host]").forEach((host) => {
       const setName = host.dataset.weaponHost;
@@ -777,14 +801,26 @@ function renderSkillsSection() {
 }
 
 // === РЕНДЕР ДРЕВА ПАССИВОК И ВОСХОЖДЕНИЯ ===
+function formatMainTreeCounter(counterStr) {
+  const m = String(counterStr || "").match(/^(\d+)\s*\/\s*(\d+)$/);
+  if (!m) return escapeHtml(counterStr);
+  const remaining = Number(m[1]);
+  const total = Number(m[2]);
+  const spent = Math.max(0, total - remaining);
+  if (spent === 0) {
+    return `0 / ${total} <span style="color:var(--ink-tertiary); font-weight:400">(свободно ${remaining})</span>`;
+  }
+  return `${spent} / ${total} <span style="color:var(--ink-tertiary); font-weight:400">(осталось ${remaining})</span>`;
+}
+
 function renderPassiveVariantSummary() {
   const v = VARIANTS.find((item) => item.id === state.variant) || VARIANTS[0];
   document.getElementById("passive-variant-summary").innerHTML = `
     <div class="tree-summary-box">
       <div class="tree-counters">
-        <span class="tree-counter">Основные очки: <strong>${escapeHtml(v.treeCounters.main)}</strong></span>
-        <span class="tree-counter">Набор оружия I: <strong>${escapeHtml(v.treeCounters.set1)}</strong></span>
-        <span class="tree-counter">Набор оружия II: <strong>${escapeHtml(v.treeCounters.set2)}</strong></span>
+        <span class="tree-counter">Вложено очков: <strong>${formatMainTreeCounter(v.treeCounters.main)}</strong></span>
+        <span class="tree-counter">Набор оружия I (доступно): <strong>${escapeHtml(v.treeCounters.set1)}</strong></span>
+        <span class="tree-counter">Набор оружия II (доступно): <strong>${escapeHtml(v.treeCounters.set2)}</strong></span>
       </div>
       <p style="font-size:13px; color:var(--ink-secondary)">${escapeHtml(v.treeNoteRu)}</p>
     </div>
@@ -833,7 +869,7 @@ function renderAscendancyAndNotables() {
         poe2db: "Master_at_Arms",
       });
       return `
-        <article class="asc-card">
+        <article class="asc-card" data-search-id="asc-repick-${node.step}">
           <span class="badge gold" style="align-self:flex-start">Шаг ${node.step} · Лейтгейм-респек</span>
           <button type="button" class="asc-name-btn" data-tt="${ttKey}">${escapeHtml(node.ru)}</button>
           <p style="font-size:12.5px; color:var(--ink-secondary)">${escapeHtml(node.noteRu)}</p>
@@ -918,7 +954,11 @@ function renderAscendancyAndNotables() {
     const pill = e.target.closest("[data-cat]");
     if (!pill) return;
     const cat = pill.dataset.cat;
-    filterWrap.querySelectorAll(".filter-pill").forEach((b) => b.classList.toggle("is-active", b === pill));
+    filterWrap.querySelectorAll(".filter-pill").forEach((b) => {
+      const active = b === pill;
+      b.classList.toggle("is-active", active);
+      b.setAttribute("aria-pressed", String(active));
+    });
     grid.querySelectorAll(".notable-card").forEach((card) => {
       const show =
         cat === "all" ||
@@ -928,9 +968,9 @@ function renderAscendancyAndNotables() {
   });
 
   // Доп. ранние таланты
-  document.getElementById("extra-notables-list").innerHTML = EXTRA_LEVELING_NOTABLES.map((n) => {
+  document.getElementById("extra-notables-list").innerHTML = EXTRA_LEVELING_NOTABLES.map((n, idx) => {
     const ttKey = registerTooltip({ ru: n.ru, en: n.en, kind: "notable", desc: n.noteRu });
-    return `<div class="clause-row"><button type="button" class="term-chip" data-tt="${ttKey}">${escapeHtml(n.ru)}</button><span style="color:var(--ink-tertiary)">${escapeHtml(n.noteRu)}</span></div>`;
+    return `<div class="clause-row" data-search-id="extra-notable-${idx}"><button type="button" class="term-chip" data-tt="${ttKey}">${escapeHtml(n.ru)}</button><span style="color:var(--ink-tertiary)">${escapeHtml(n.noteRu)}</span></div>`;
   }).join("");
 }
 
@@ -1097,16 +1137,15 @@ function buildSearchIndex() {
   searchIndex = [];
 
   for (const [id, entry] of Object.entries(GLOSSARY)) {
-    // Находим первый подходящий вариант для камня
-    const foundVar = VARIANTS.find(
-      (v) => v.skills.some((s) => s.id === id || s.supports.includes(id))
-    );
+    const matchedVars = VARIANTS.filter((v) =>
+      v.skills.some((s) => s.id === id || s.supports.includes(id))
+    ).map((v) => v.id);
     searchIndex.push({
       ru: entry.ru,
       en: entry.en,
       tag: KIND_LABELS[entry.kind] || "Справка",
       section: entry.kind === "unique" ? "equipment" : "skills",
-      variant: foundVar?.id || (entry.kind === "unique" ? "endgame" : null),
+      variants: matchedVars.length ? matchedVars : entry.kind === "unique" ? ["endgame"] : [],
       selector: entry.kind === "unique" ? `[data-search-id="uniq-${id}"], [data-search-id="eq-${id}"]` : `[data-search-id="gem-${id}"]`,
     });
   }
@@ -1117,10 +1156,22 @@ function buildSearchIndex() {
       en: n.en,
       tag: n.keystone ? "Ключевое умение" : `Талант #${n.num}`,
       section: "passives",
-      variant: null,
+      variants: [],
       selector: `[data-search-id="notable-${n.num}"]`,
     });
   }
+
+  EXTRA_LEVELING_NOTABLES.forEach((n, idx) => {
+    searchIndex.push({
+      ru: n.ru,
+      en: n.en,
+      tag: "Ранний талант",
+      section: "passives",
+      variants: [],
+      openDetails: ".extra-notables",
+      selector: `[data-search-id="extra-notable-${idx}"]`,
+    });
+  });
 
   for (const a of ASCENDANCY.campaignOrder) {
     searchIndex.push({
@@ -1128,8 +1179,22 @@ function buildSearchIndex() {
       en: a.en,
       tag: `Восхождение #${a.step}`,
       section: "passives",
-      variant: null,
+      variants: [],
+      ascTab: "campaign",
       selector: `[data-search-id="asc-${a.step}"]`,
+    });
+  }
+
+  for (const a of ASCENDANCY.lateEndgameRepick) {
+    if (a.step <= 2) continue;
+    searchIndex.push({
+      ru: a.ru,
+      en: a.en,
+      tag: `Респек восх. #${a.step}`,
+      section: "passives",
+      variants: [],
+      ascTab: "repick",
+      selector: `[data-search-id="asc-repick-${a.step}"]`,
     });
   }
 
@@ -1139,7 +1204,7 @@ function buildSearchIndex() {
       en: `${q.zoneEn} — ${q.questEn}`,
       tag: `Квест · ${q.actRu}`,
       section: "quests",
-      variant: null,
+      variants: [],
       selector: `[data-search-id="${q.id}"]`,
     });
   }
@@ -1191,18 +1256,32 @@ searchDropdown.addEventListener("click", (e) => {
   hideSearchDropdown();
   searchInput.value = "";
 
-  if (item.variant) {
-    setActiveVariant(item.variant, false);
+  if (item.variants?.length && !item.variants.includes(state.variant)) {
+    const preferred = item.variants.includes("endgame") ? "endgame" : item.variants[0];
+    setActiveVariant(preferred, false);
+  }
+
+  if (item.ascTab) {
+    document.querySelector(`[data-asc-tab="${item.ascTab}"]`)?.click();
+  }
+
+  if (item.openDetails) {
+    const det = document.querySelector(item.openDetails);
+    if (det) det.open = true;
   }
 
   // Сбрасываем фильтр талантов на «Все», если переходим к таланту
-  if (item.section === "passives") {
+  if (item.section === "passives" && item.selector?.includes("notable-")) {
     const allBtn = document.querySelector('#notable-filters [data-cat="all"]');
     allBtn?.click();
   }
 
   requestAnimationFrame(() => {
+    const activePanel = document.querySelector(
+      `#${item.section} [data-variant-panel="${state.variant}"]:not([hidden])`
+    );
     const target =
+      (item.selector && activePanel?.querySelector(item.selector)) ||
       (item.selector && document.querySelector(item.selector)) ||
       document.getElementById(item.section);
     if (!target) return;

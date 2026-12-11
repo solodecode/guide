@@ -77,7 +77,7 @@
 
         <h1 class="hero-title" id="h-overview">
           Триединство: Вихрь / Разрубатель миров
-          <span class="hero-en-sub">Trinity Cyclone / Worldcutter — Master-at-Arms Duelist</span>
+          <span class="hero-en-sub" lang="en">Trinity Cyclone / Worldcutter — Master-at-Arms Duelist</span>
         </h1>
 
         <p class="hero-lead">
@@ -280,12 +280,13 @@
               <p class="muted-note">Кликните по чекбоксу, чтобы отметить взятый талант; наведите на название — увидите английское имя и точные свойства.</p>
             </div>
             <div class="filter-pills" id="notable-filters" role="group" aria-label="Фильтр талантов по категории">
-              <button type="button" class="filter-pill is-active" data-cat="all">Все (27)</button>
-              <button type="button" class="filter-pill" data-cat="early">Ранние цели</button>
-              <button type="button" class="filter-pill" data-cat="weapon">Мечи</button>
-              <button type="button" class="filter-pill" data-cat="offense">Урон и AoE</button>
-              <button type="button" class="filter-pill" data-cat="defense">Защита</button>
-              <button type="button" class="filter-pill" data-cat="keystone">Ключевые</button>
+              <button type="button" class="filter-pill is-active" data-cat="all" aria-pressed="true">Все (27)</button>
+              <button type="button" class="filter-pill" data-cat="early" aria-pressed="false">Ранние цели</button>
+              <button type="button" class="filter-pill" data-cat="weapon" aria-pressed="false">Мечи</button>
+              <button type="button" class="filter-pill" data-cat="offense" aria-pressed="false">Урон и AoE</button>
+              <button type="button" class="filter-pill" data-cat="rage" aria-pressed="false">Свирепость и мана</button>
+              <button type="button" class="filter-pill" data-cat="defense" aria-pressed="false">Защита</button>
+              <button type="button" class="filter-pill" data-cat="keystone" aria-pressed="false">Ключевые</button>
             </div>
           </div>
 
@@ -418,7 +419,7 @@
         <div class="tt-ru" id="tt-ru"></div>
         <div class="tt-en-row">
           <span class="tt-en-label">EN:</span>
-          <strong class="tt-en" id="tt-en"></strong>
+          <strong class="tt-en" id="tt-en" lang="en"></strong>
         </div>
       </div>
       <span class="tt-kind" id="tt-kind"></span>
