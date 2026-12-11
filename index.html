@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
+  <title>Вихрь / Разрубатель миров — Мастер оружия (PoE 2 1.0 • RU)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Philosopher:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <!-- Верхняя закреплённая панель управления билдом -->
+  <header class="topbar" id="top">
+    <div class="topbar-inner">
+      <a class="brand" href="#overview" aria-label="К началу гайда">
+        <span class="brand-crest" aria-hidden="true">⚔</span>
+        <span class="brand-text">
+          <span class="brand-title">PoE 2 · 1.0 Кодекс</span>
+          <span class="brand-sub">Дуэлянт · Мастер оружия</span>
+        </span>
+      </a>
+
+      <!-- Поиск по русским и английским названиям -->
+      <div class="search-wrap">
+        <label class="sr-only" for="global-search">Поиск камней, предметов и талантов (RU или EN)</label>
+        <span class="search-icon" aria-hidden="true">⌕</span>
+        <input
+          id="global-search"
+          class="search-input"
+          type="search"
+          autocomplete="off"
+          placeholder="Поиск камня, уника, таланта (RU или EN)…"
+        >
+        <kbd class="search-kbd" aria-hidden="true">/</kbd>
+        <div id="search-results" class="search-dropdown" hidden role="listbox" aria-label="Результаты поиска"></div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="pill-btn" id="jump-starter-btn" title="Быстро переключиться на стартовый этап Ур. 1–23">
+          Старт 1–23
+        </button>
+        <a
+          class="pill-btn ghost"
+          href="https://mobalytics.gg/poe-2/builds/cyclone-duelist-build-leveling-starter"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="Открыть оригинал гайда на Mobalytics"
+        >
+          Mobalytics ↗
+        </a>
+      </div>
+    </div>
+
+    <!-- Глобальная синхронизированная полоса этапов билда -->
+    <div class="variant-bar-wrap">
+      <div class="variant-bar-inner">
+        <span class="variant-bar-label">Этап билда:</span>
+        <div class="tablist-scroller" id="global-variant-tablist" role="tablist" aria-label="Этапы прокачки билда"></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="page-shell">
+    <main class="main-col" id="main-content">
+      <!-- 1. ЗАГОЛОВОК И ОБЗОР БИЛДА -->
+      <section class="codex-card hero-card" id="overview" aria-labelledby="h-overview">
+        <div class="hero-top">
+          <div class="hero-badges" id="hero-tags"></div>
+          <div class="hero-meta">
+            <span>Автор: <a href="https://mobalytics.gg/poe-2/profile/ronarray/builds" target="_blank" rel="noopener noreferrer">Ronarray</a></span>
+            <span class="dot">•</span>
+            <span>Обновлено: <strong id="meta-updated">11 декабря 2026</strong></span>
+          </div>
+        </div>
+
+        <h1 class="hero-title" id="h-overview">
+          Триединство: Вихрь / Разрубатель миров
+          <span class="hero-en-sub">Trinity Cyclone / Worldcutter — Master-at-Arms Duelist</span>
+        </h1>
+
+        <p class="hero-lead">
+          Полный перевод гайда <strong>Ronarray</strong> под русский клиент <strong>Path of Exile 2 (1.0)</strong> с официальными названиями из <code>poe2db.tw/ru</code>.
+          Наведите курсор на любой камень, предмет, талант или узел восхождения — во всплывающей карточке сразу видны <strong>оригинальное английское название</strong>, официальные свойства и кнопка копирования для поиска в игре.
+        </p>
+
+        <div class="wip-banner">
+          <span class="wip-icon" aria-hidden="true">!</span>
+          <div>
+            <strong>Актуально под релиз 1.0 (Conquerors of Wraeclast):</strong> гайд автора регулярно дополняется по ходу старта лиги (следите за трансляциями на
+            <a href="https://www.twitch.tv/ronarray" target="_blank" rel="noopener noreferrer">twitch.tv/ronarray</a>).
+            Все рабочие этапы (<code>Ур. 1–23</code>, <code>Ур. 23–46</code>, <code>Ур. 46–65</code> и <code>Эндгейм</code>) полностью перенесены и переведены ниже.
+          </div>
+        </div>
+
+        <div class="overview-grid">
+          <article class="sub-panel">
+            <h2 class="sub-heading gold">Почему Вихрь + Разрубатель миров?</h2>
+            <ul class="clean-list">
+              <li>
+                <strong>Полный набор в одном билде:</strong> быстрая зачистка, огромный урон в одну цель, крепкая защита через броню/оверлич и кайфовая анимация вращения.
+              </li>
+              <li>
+                <strong>Синергия с Мастером оружия:</strong> <span data-term="Cyclone"></span> считается <em>Ударом (Strike)</em> и <em>Умением ветра (Wind)</em>, поэтому получает все бонусы восхождения и уникальных колец.
+              </li>
+              <li>
+                <strong>Стихийный разгон через <span data-term="Trinity"></span>:</strong> встроенное свойство Вихря — <em>«Стихийные вихри наносят 50% от урона в виде урона соответствующего типа»</em>. Кольца <span data-term="The Taming"></span> или линейка Берека (<span data-term="Berek's Grip"></span>, <span data-term="Berek's Pass"></span>) дают бесплатную подпитку стихиями.
+              </li>
+              <li>
+                <strong>Сверхбыстрое передвижение:</strong> во 2-й набор оружия ставится обычный кинжал ради рывка <span data-term="Shroud"></span>.
+              </li>
+              <li>
+                <strong>Стирание боссов:</strong> заряженный до 3-й стадии <span data-term="Worldcutter"></span> + <span data-term="Echoing Strikes"></span> (клоны повторяют удар Разрубателем миров!).
+              </li>
+            </ul>
+          </article>
+
+          <article class="sub-panel">
+            <h2 class="sub-heading cyan">Шпаргалка по кампании и регекс для торговцев</h2>
+            <div class="mini-cheatsheet">
+              <div class="cheat-row">
+                <span class="cheat-k">Ядовитые крипты (Акт 3)</span>
+                <span class="cheat-v">Порог оглушения (+25%)</span>
+              </div>
+              <div class="cheat-row">
+                <span class="cheat-k">Татуировки (Акт 4)</span>
+                <span class="cheat-v">Сопротивления (+5% все 3)</span>
+              </div>
+              <div class="cheat-row">
+                <span class="cheat-k">Акулий плавник (Акт 4)</span>
+                <span class="cheat-v">+30% Броня / Уклонение / ЭЩ (Каом)</span>
+              </div>
+              <div class="cheat-row">
+                <span class="cheat-k">Столпы (Кима)</span>
+                <span class="cheat-v">Скорость бега / Защита / +5% рез.</span>
+              </div>
+              <div class="cheat-row">
+                <span class="cheat-k">Порядок этапов</span>
+                <span class="cheat-v mono">1–23 → 23–46 → 46–65 → Эндгейм</span>
+              </div>
+            </div>
+
+            <div class="regex-box">
+              <div class="regex-head">
+                <span>Фильтр торговцев — <strong>Русский клиент (RU)</strong></span>
+                <button type="button" class="copy-btn" data-copy-regex="ruCompact">Копировать RU</button>
+              </div>
+              <code class="regex-code" id="regex-ru-code"></code>
+
+              <div class="regex-head secondary">
+                <span>Оригинальный фильтр автора (EN)</span>
+                <button type="button" class="copy-btn ghost" data-copy-regex="en">Копировать EN</button>
+              </div>
+              <code class="regex-code muted" id="regex-en-code"></code>
+
+              <details class="regex-details">
+                <summary>Расшифровка фильтра и копирование по частям</summary>
+                <div class="details-body" id="regex-clauses"></div>
+              </details>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 2. ПЛЮСЫ И МИНУСЫ -->
+      <section class="codex-card" id="strengths" aria-labelledby="h-strengths">
+        <div class="section-head">
+          <h2 class="section-title" id="h-strengths">2. Плюсы и минусы</h2>
+          <span class="section-en">Strengths &amp; Weaknesses</span>
+        </div>
+        <div class="sw-grid" id="sw-container"></div>
+      </section>
+
+      <!-- 3. ВАРИАНТЫ ПРОКАЧКИ -->
+      <section class="codex-card" id="variants" aria-labelledby="h-variants">
+        <div class="section-head">
+          <h2 class="section-title" id="h-variants">3. Варианты билда по уровням</h2>
+          <span class="section-en">Build Variants</span>
+        </div>
+        <p class="section-desc">
+          Нажмите на любой этап — вкладки <strong>Экипировки</strong>, <strong>Камней умений</strong> и заметки по <strong>Древу пассивок</strong> синхронно переключатся на выбранный уровень. Ваш выбор сохраняется в браузере.
+        </p>
+        <div class="variants-grid" id="variants-cards"></div>
+      </section>
+
+      <!-- 4. ЭКИПИРОВКА -->
+      <section class="codex-card" id="equipment" aria-labelledby="h-equipment">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title" id="h-equipment">4. Экипировка и приоритеты характеристик</h2>
+            <span class="section-en">Equipment &amp; Stat Priorities</span>
+          </div>
+          <span class="active-stage-pill" data-active-stage-badge></span>
+        </div>
+
+        <div class="local-tablist" data-sync-variants role="tablist" aria-label="Вариант экипировки"></div>
+
+        <!-- Контейнер вкладок экипировки (панели с hidden="until-found") -->
+        <div class="variant-panels" id="equipment-panels"></div>
+
+        <!-- Приоритеты статов на редких предметах -->
+        <div class="sub-block">
+          <h3 class="sub-heading gold">Приоритеты характеристик на редких предметах</h3>
+          <div class="stat-prio-table" id="stat-priorities"></div>
+          <div class="tips-strip">
+            <strong>4 главных правила по шмоту:</strong>
+            <span>1. Всегда обновляйте флаконы под свой уровень</span>
+            <span>2. Вначале берите базы с Бронёй или ЭЩ</span>
+            <span>3. Старайтесь иметь Здоровье на каждой вещи</span>
+            <span>4. Главный параметр меча — максимальный физ. ДПС</span>
+          </div>
+        </div>
+
+        <!-- Уникальные предметы для эндгейма -->
+        <div class="sub-block">
+          <h3 class="sub-heading unique">Варианты уникальных предметов и сборка 3 стихий для Триединства</h3>
+          <div class="uniques-grid" id="unique-options"></div>
+        </div>
+      </section>
+
+      <!-- 5. КАМНИ УМЕНИЙ И ПОДДЕРЖКИ -->
+      <section class="codex-card" id="skills" aria-labelledby="h-skills">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title" id="h-skills">5. Камни умений и поддержки</h2>
+            <span class="section-en">Skill Gems &amp; Supports</span>
+          </div>
+          <span class="active-stage-pill" data-active-stage-badge></span>
+        </div>
+
+        <div class="local-tablist" data-sync-variants role="tablist" aria-label="Вариант камней умений"></div>
+
+        <div class="variant-panels" id="skills-panels"></div>
+      </section>
+
+      <!-- 6. ДРЕВО ПАССИВОК И ВОСХОЖДЕНИЕ -->
+      <section class="codex-card" id="passives" aria-labelledby="h-passives">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title" id="h-passives">6. Восхождение «Мастер оружия» и Древо пассивок</h2>
+            <span class="section-en">Ascendancy &amp; Passive Skill Tree</span>
+          </div>
+          <span class="active-stage-pill" data-active-stage-badge></span>
+        </div>
+
+        <div class="local-tablist" data-sync-variants role="tablist" aria-label="Вариант дерева пассивок"></div>
+
+        <!-- Счётчики очков и заметка под текущий вариант -->
+        <div id="passive-variant-summary"></div>
+
+        <!-- Блок Восхождения -->
+        <div class="sub-block">
+          <div class="asc-header-row">
+            <div>
+              <h3 class="sub-heading gold">Восхождение: Мастер оружия (Master-at-Arms)</h3>
+              <p class="muted-note">Отмечайте пройденные Испытания галочкой. В позднем эндгейме автор предлагает респек ради оверлича и меньшего числа кнопок.</p>
+            </div>
+            <div class="asc-mode-tabs" role="tablist" aria-label="Порядок восхождения">
+              <button type="button" role="tab" id="asc-tab-campaign" aria-selected="true" data-asc-tab="campaign">Порядок в кампании (1–4)</button>
+              <button type="button" role="tab" id="asc-tab-repick" aria-selected="false" data-asc-tab="repick">Респек в позднем эндгейме</button>
+            </div>
+          </div>
+
+          <div class="asc-panels">
+            <div role="tabpanel" aria-labelledby="asc-tab-campaign" id="asc-panel-campaign">
+              <div class="asc-panel-inner" id="asc-campaign-list"></div>
+            </div>
+            <div role="tabpanel" aria-labelledby="asc-tab-repick" id="asc-panel-repick" hidden="until-found">
+              <div class="asc-panel-inner" id="asc-repick-list"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 27 Ключевых талантов дерева -->
+        <div class="sub-block">
+          <div class="notables-head">
+            <div>
+              <h3 class="sub-heading cyan">Приоритет ключевых талантов дерева (27 узлов — Эндгейм)</h3>
+              <p class="muted-note">Кликните по чекбоксу, чтобы отметить взятый талант; наведите на название — увидите английское имя и точные свойства.</p>
+            </div>
+            <div class="filter-pills" id="notable-filters" role="group" aria-label="Фильтр талантов по категории">
+              <button type="button" class="filter-pill is-active" data-cat="all">Все (27)</button>
+              <button type="button" class="filter-pill" data-cat="early">Ранние цели</button>
+              <button type="button" class="filter-pill" data-cat="weapon">Мечи</button>
+              <button type="button" class="filter-pill" data-cat="offense">Урон и AoE</button>
+              <button type="button" class="filter-pill" data-cat="defense">Защита</button>
+              <button type="button" class="filter-pill" data-cat="keystone">Ключевые</button>
+            </div>
+          </div>
+
+          <div class="notables-grid" id="notables-grid"></div>
+
+          <details class="extra-notables">
+            <summary>Дополнительные ранние таланты из заметок по прокачке (Акты 1–3)</summary>
+            <div class="details-body" id="extra-notables-list"></div>
+          </details>
+        </div>
+      </section>
+
+      <!-- 7. НАГРАДЫ ЗА КВЕСТЫ -->
+      <section class="codex-card" id="quests" aria-labelledby="h-quests">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title" id="h-quests">7. Постоянные награды за квесты</h2>
+            <span class="section-en">Campaign Quest Rewards</span>
+          </div>
+          <span class="progress-badge" id="quests-counter">0 / 9</span>
+        </div>
+        <p class="section-desc">
+          Не пропустите эти постоянные усиления в кампании — отмечайте выполненные квесты прямо по ходу прохождения.
+        </p>
+        <div class="quests-list" id="quests-list"></div>
+      </section>
+
+      <!-- 8. КАК ИГРАТЬ / КОМБО -->
+      <section class="codex-card" id="howtoplay" aria-labelledby="h-howtoplay">
+        <div class="section-head">
+          <h2 class="section-title" id="h-howtoplay">8. Как играть: ротации и комбо</h2>
+          <span class="section-en">How It Plays &amp; Combos</span>
+        </div>
+        <p class="section-desc">
+          В PoE 2 Вихрь «снэпшотит» (запоминает) бонус боевого клича <span data-term="Intimidate"></span> и впитывает заряженную землю от <span data-term="Blade Conduit"></span>.
+          Для 90% контента достаточно <strong>ленивого комбо</strong>; продвинутое и босс-комбо — для максимального ДПС.
+        </p>
+        <div class="combos-grid" id="combos-grid"></div>
+      </section>
+
+      <!-- 9. ВОПРОСЫ И ОТВЕТЫ -->
+      <section class="codex-card" id="faq" aria-labelledby="h-faq">
+        <div class="section-head">
+          <h2 class="section-title" id="h-faq">9. Вопросы и ответы</h2>
+          <span class="section-en">Q &amp; A · Changelog</span>
+        </div>
+        <div class="accordion-group" id="faq-accordion"></div>
+        <div class="changelog-strip">
+          <span class="changelog-badge">1.0</span>
+          <span>Гайд написан под релиз Path of Exile 2 версии 1.0 (Conquerors of Wraeclast). Локальная русская версия сверялась с базой <code>poe2db.tw/ru</code> от 11.12.2026.</span>
+        </div>
+      </section>
+    </main>
+
+    <!-- ПРАВАЯ ЗАКРЕПЛЁННАЯ КОЛОНКА (MOBALYTICS-STYLE TOC + ПРОГРЕСС) -->
+    <aside class="side-rail" aria-label="Навигация и прогресс билда">
+      <nav class="rail-card toc-card" aria-label="Оглавление гайда">
+        <h2 class="rail-title">Оглавление</h2>
+        <ol class="toc-list" id="toc-list">
+          <li><a href="#overview" data-section="overview">1. Обзор билда и Регекс</a></li>
+          <li><a href="#strengths" data-section="strengths">2. Плюсы и минусы</a></li>
+          <li><a href="#variants" data-section="variants">3. Варианты прокачки</a></li>
+          <li><a href="#equipment" data-section="equipment">4. Экипировка и уники</a></li>
+          <li><a href="#skills" data-section="skills">5. Камни умений</a></li>
+          <li><a href="#passives" data-section="passives">6. Восхождение и Древо</a></li>
+          <li><a href="#quests" data-section="quests">7. Награды за квесты</a></li>
+          <li><a href="#howtoplay" data-section="howtoplay">8. Как играть и комбо</a></li>
+          <li><a href="#faq" data-section="faq">9. Вопросы и ответы</a></li>
+        </ol>
+      </nav>
+
+      <section class="rail-card progress-card" aria-label="Мой прогресс">
+        <div class="rail-head">
+          <h2 class="rail-title">Мой прогресс</h2>
+          <button type="button" class="text-btn" id="reset-progress-btn" title="Сбросить все отметки прогресса">Сбросить</button>
+        </div>
+
+        <div class="prog-row">
+          <div class="prog-label">
+            <span>Квесты кампании</span>
+            <strong class="mono" id="prog-quests-txt">0 / 9</strong>
+          </div>
+          <div class="prog-bar"><span id="prog-quests-bar"></span></div>
+        </div>
+
+        <div class="prog-row">
+          <div class="prog-label">
+            <span>Восхождение</span>
+            <strong class="mono" id="prog-asc-txt">0 / 4</strong>
+          </div>
+          <div class="prog-bar"><span id="prog-asc-bar"></span></div>
+        </div>
+
+        <div class="prog-row">
+          <div class="prog-label">
+            <span>Таланты дерева</span>
+            <strong class="mono" id="prog-notables-txt">0 / 27</strong>
+          </div>
+          <div class="prog-bar"><span id="prog-notables-bar"></span></div>
+        </div>
+      </section>
+
+      <section class="rail-card links-card" aria-label="Полезные ссылки">
+        <h2 class="rail-title">Оригинал и базы</h2>
+        <div class="rail-links">
+          <a href="https://mobalytics.gg/poe-2/builds/cyclone-duelist-build-leveling-starter" target="_blank" rel="noopener noreferrer">
+            <span>Гайд на Mobalytics (EN)</span><span aria-hidden="true">↗</span>
+          </a>
+          <a href="https://www.youtube.com/watch?v=bIZXQbDTWZg" target="_blank" rel="noopener noreferrer">
+            <span>Видео-гайд Ronarray</span><span aria-hidden="true">↗</span>
+          </a>
+          <a href="https://www.twitch.tv/ronarray" target="_blank" rel="noopener noreferrer">
+            <span>Стрим автора (Twitch)</span><span aria-hidden="true">↗</span>
+          </a>
+          <a href="https://poe2db.tw/ru/Master_at_Arms" target="_blank" rel="noopener noreferrer">
+            <span>PoE2DB RU · Мастер оружия</span><span aria-hidden="true">↗</span>
+          </a>
+          <a href="https://poe2db.tw/ru/Loreweave" target="_blank" rel="noopener noreferrer">
+            <span>PoE2DB RU · Плетение преданий</span><span aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </section>
+    </aside>
+  </div>
+
+  <!-- Единый нативный PoE-тултип (popover="hint") с оригиналом EN, русскими свойствами и копированием -->
+  <div id="poe-tooltip" class="poe-tooltip" popover="hint" role="tooltip">
+    <div class="tt-header">
+      <div>
+        <div class="tt-ru" id="tt-ru"></div>
+        <div class="tt-en-row">
+          <span class="tt-en-label">EN:</span>
+          <strong class="tt-en" id="tt-en"></strong>
+        </div>
+      </div>
+      <span class="tt-kind" id="tt-kind"></span>
+    </div>
+    <div class="tt-base" id="tt-base" hidden></div>
+    <p class="tt-desc" id="tt-desc" hidden></p>
+    <ul class="tt-mods" id="tt-mods" hidden></ul>
+    <p class="tt-note" id="tt-note" hidden></p>
+    <div class="tt-footer">
+      <button type="button" class="tt-btn" id="tt-copy-ru">Копировать RU</button>
+      <button type="button" class="tt-btn" id="tt-copy-en">Копировать EN</button>
+      <a class="tt-link" id="tt-poe2db" href="#" target="_blank" rel="noopener noreferrer" hidden>PoE2DB RU ↗</a>
+    </div>
+  </div>
+
+  <!-- Уведомление о копировании -->
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

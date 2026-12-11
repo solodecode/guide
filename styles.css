@@ -1,0 +1,2341 @@
+@layer reset, base, theme, components, utilities;
+
+@layer theme {
+  :root {
+    color-scheme: dark;
+
+    /* Доменная палитра: кованый сланец Рэкласта и тусклое золото дуэлянта */
+    --void-slate: #0e1018;
+    --codex-panel: #151824;
+    --slot-surface: #1c2030;
+    --slot-hover: #22273a;
+    --popover-surface: #202538;
+    --search-well: #0a0c12;
+
+    /* Текстовая иерархия (4 уровня) */
+    --ink-primary: #eef0f6;
+    --ink-secondary: #b9bfd1;
+    --ink-tertiary: #848ca5;
+    --ink-muted: #616982;
+
+    /* Границы: тихие низкоконтрастные слои */
+    --edge-subtle: rgba(255, 255, 255, 0.06);
+    --edge-standard: rgba(255, 255, 255, 0.11);
+    --edge-emphasis: rgba(255, 255, 255, 0.2);
+
+    /* Главный акцент */
+    --duelist-gold: #e5b34b;
+    --duelist-gold-soft: rgba(229, 179, 75, 0.14);
+    --duelist-gold-edge: rgba(229, 179, 75, 0.42);
+
+    /* Семантические цвета PoE (строго по смыслу: атрибуты, редкость, дух) */
+    --attr-str: #e05d5d;
+    --attr-dex: #5bc27e;
+    --attr-int: #5ca2eb;
+    --attr-hybrid: #d4a359;
+    --spirit-gold: #dfc073;
+
+    --rarity-unique: #d67c3c;
+    --rarity-unique-bg: rgba(214, 124, 60, 0.11);
+    --rarity-rare: #e6c665;
+    --rarity-rare-bg: rgba(230, 198, 101, 0.08);
+    --rarity-magic: #7399e6;
+    --rarity-magic-bg: rgba(115, 153, 230, 0.09);
+    --rarity-normal: #b5bccf;
+
+    --status-good: #5bc27e;
+    --status-bad: #e06464;
+    --status-cyan: #67c1e6;
+
+    /* Типографика и сетка */
+    --font-display: "Philosopher", Georgia, serif;
+    --font-sans: "IBM Plex Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+
+    --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+
+    --scrollbar-track: #0e1018;
+    --scrollbar-thumb: #313850;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+    accent-color: var(--duelist-gold);
+  }
+
+  @supports not (scrollbar-color: auto) {
+    html {
+      scrollbar-width: auto;
+    }
+    html::-webkit-scrollbar {
+      width: 10px;
+      height: 10px;
+    }
+    html::-webkit-scrollbar-track {
+      background: var(--scrollbar-track);
+    }
+    html::-webkit-scrollbar-thumb {
+      background: var(--scrollbar-thumb);
+      border-radius: 999px;
+    }
+  }
+}
+
+@layer reset {
+  html {
+    box-sizing: border-box;
+    scroll-behavior: smooth;
+    scroll-padding-top: 124px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body, h1, h2, h3, h4, p, ul, ol, figure {
+    margin: 0;
+  }
+
+  ul, ol {
+    padding: 0;
+  }
+
+  button, input {
+    font: inherit;
+    color: inherit;
+  }
+
+  button {
+    background: none;
+    border: 0;
+    padding: 0;
+  }
+
+  a {
+    color: var(--duelist-gold);
+    text-decoration: none;
+  }
+
+  a:hover {
+    text-decoration: underline;
+  }
+}
+
+@layer base {
+  body {
+    background-color: var(--void-slate);
+    color: var(--ink-primary);
+    font-family: var(--font-sans);
+    font-size: 14px;
+    line-height: 1.55;
+    min-block-size: 100dvh;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+
+  p, li {
+    text-wrap: pretty;
+  }
+
+  code, .mono {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--duelist-gold);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* === ВЕРХНЯЯ ПАНЕЛЬ === */
+  .topbar {
+    position: sticky;
+    inset-block-start: 0;
+    z-index: 40;
+    background: rgba(14, 16, 24, 0.94);
+    backdrop-filter: blur(12px);
+    border-block-end: 1px solid var(--edge-standard);
+  }
+
+  .topbar-inner {
+    max-inline-size: 1320px;
+    margin-inline: auto;
+    padding: 10px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+    color: var(--ink-primary);
+  }
+
+  .brand:hover {
+    text-decoration: none;
+  }
+
+  .brand-crest {
+    inline-size: 34px;
+    block-size: 34px;
+    border-radius: var(--radius-sm);
+    display: grid;
+    place-items: center;
+    background: var(--duelist-gold-soft);
+    border: 1px solid var(--duelist-gold-edge);
+    color: var(--duelist-gold);
+    font-size: 16px;
+  }
+
+  .brand-text {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+  }
+
+  .brand-title {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.01em;
+  }
+
+  .brand-sub {
+    font-size: 11px;
+    color: var(--ink-tertiary);
+  }
+
+  /* Поиск */
+  .search-wrap {
+    position: relative;
+    flex: 1 1 320px;
+    max-inline-size: 520px;
+  }
+
+  .search-icon {
+    position: absolute;
+    inset-inline-start: 12px;
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+    color: var(--ink-muted);
+    font-size: 16px;
+    pointer-events: none;
+  }
+
+  .search-input {
+    inline-size: 100%;
+    box-sizing: border-box;
+    padding: 8px 36px 8px 34px;
+    border-radius: var(--radius-sm);
+    background: var(--search-well);
+    border: 1px solid var(--edge-standard);
+    color: var(--ink-primary);
+    font-size: 13px;
+    transition: border-color 140ms var(--ease-out);
+  }
+
+  .search-input::placeholder {
+    color: var(--ink-muted);
+  }
+
+  .search-input:focus {
+    outline: none;
+    border-color: var(--duelist-gold-edge);
+  }
+
+  .search-kbd {
+    position: absolute;
+    inset-inline-end: 10px;
+    inset-block-start: 50%;
+    transform: translateY(-50%);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    background: var(--slot-surface);
+    border: 1px solid var(--edge-subtle);
+    border-radius: 4px;
+    padding: 1px 6px;
+    pointer-events: none;
+  }
+
+  .search-dropdown {
+    position: absolute;
+    inset-block-start: calc(100% + 6px);
+    inset-inline: 0;
+    background: var(--popover-surface);
+    border: 1px solid var(--edge-emphasis);
+    border-radius: var(--radius-md);
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    max-block-size: 360px;
+    overflow-y: auto;
+    padding: 6px;
+    z-index: 60;
+  }
+
+  .search-item {
+    inline-size: 100%;
+    text-align: start;
+    padding: 8px 10px;
+    border-radius: var(--radius-sm);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    cursor: pointer;
+    transition: background-color 120ms var(--ease-out);
+  }
+
+  .search-item:hover:not(:disabled),
+  .search-item:focus-visible {
+    background: var(--slot-hover);
+  }
+
+  .search-item-main {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+  }
+
+  .search-item-ru {
+    font-weight: 600;
+    font-size: 13px;
+    color: var(--ink-primary);
+  }
+
+  .search-item-en {
+    font-size: 11px;
+    color: var(--ink-tertiary);
+  }
+
+  .search-item-tag {
+    font-size: 11px;
+    color: var(--ink-tertiary);
+    background: var(--codex-panel);
+    border: 1px solid var(--edge-subtle);
+    padding: 2px 7px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  .search-empty {
+    padding: 12px;
+    font-size: 12px;
+    color: var(--ink-tertiary);
+    text-align: center;
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-inline-start: auto;
+    flex-shrink: 0;
+  }
+
+  .pill-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 7px 12px;
+    border-radius: var(--radius-sm);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--duelist-gold);
+    color: #14120c;
+    transition: opacity 120ms var(--ease-out), transform 120ms var(--ease-out);
+  }
+
+  .pill-btn:hover:not(:disabled) {
+    opacity: 0.9;
+    text-decoration: none;
+  }
+
+  .pill-btn:active {
+    transform: scale(0.97);
+  }
+
+  .pill-btn.ghost {
+    background: var(--slot-surface);
+    color: var(--ink-secondary);
+    border: 1px solid var(--edge-standard);
+  }
+
+  .pill-btn.ghost:hover:not(:disabled) {
+    color: var(--ink-primary);
+    border-color: var(--edge-emphasis);
+    opacity: 1;
+  }
+
+  /* Глобальная полоса вкладок вариантов */
+  .variant-bar-wrap {
+    border-block-start: 1px solid var(--edge-subtle);
+    background: rgba(21, 24, 36, 0.86);
+  }
+
+  .variant-bar-inner {
+    max-inline-size: 1320px;
+    margin-inline: auto;
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .variant-bar-label {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--ink-tertiary);
+    flex-shrink: 0;
+  }
+
+  .tablist-scroller,
+  .local-tablist {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: inline proximity;
+  }
+
+  .tablist-scroller::-webkit-scrollbar,
+  .local-tablist::-webkit-scrollbar {
+    display: none;
+  }
+
+  .local-tablist {
+    margin-block-end: 16px;
+    border-block-end: 1px solid var(--edge-subtle);
+  }
+
+  /* Вкладки: индикация не только цветом, но и border на ::after, без сдвига размеров */
+  [role="tab"] {
+    position: relative;
+    flex: none;
+    scroll-snap-align: start;
+    padding: 10px 13px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-tertiary);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: color 140ms var(--ease-out);
+  }
+
+  [role="tab"]:hover:not([aria-selected="true"]) {
+    color: var(--ink-primary);
+  }
+
+  [role="tab"][aria-selected="true"] {
+    color: var(--duelist-gold);
+  }
+
+  [role="tab"][aria-selected="true"]::after {
+    content: "";
+    position: absolute;
+    inset-inline: 8px;
+    inset-block-end: 0;
+    border-block-end: 2px solid var(--duelist-gold);
+  }
+
+  .tab-wip-dot {
+    display: inline-block;
+    inline-size: 6px;
+    block-size: 6px;
+    border-radius: 50%;
+    background: var(--ink-muted);
+    margin-inline-start: 5px;
+    vertical-align: middle;
+  }
+
+  /* Панели вкладок: стили только на внутреннем обёрточном элементе (требование hidden="until-found") */
+  .variant-panels,
+  .asc-panels {
+    display: grid;
+    align-items: start;
+  }
+
+  .variant-panels > [role="tabpanel"],
+  .asc-panels > [role="tabpanel"] {
+    grid-area: 1 / 1;
+    position: relative;
+    z-index: 1;
+  }
+
+  .variant-panels > [role="tabpanel"][hidden],
+  .asc-panels > [role="tabpanel"][hidden] {
+    pointer-events: none;
+    z-index: 0;
+    block-size: 0;
+    overflow: hidden;
+  }
+
+  /* === ОСНОВНАЯ ДВУХКОЛОНОЧНАЯ СЕТКА (MOBALYTICS-STYLE) === */
+  .page-shell {
+    max-inline-size: 1320px;
+    margin-inline: auto;
+    padding: 20px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 268px;
+    gap: 20px;
+    align-items: start;
+  }
+
+  .main-col {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-inline-size: 0;
+  }
+
+  .codex-card {
+    background: var(--codex-panel);
+    border: 1px solid var(--edge-subtle);
+    border-radius: var(--radius-lg);
+    padding: 20px 22px;
+  }
+
+  /* === HERO / ОБЗОР === */
+  .hero-card {
+    border-color: var(--edge-standard);
+  }
+
+  .hero-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-block-end: 12px;
+  }
+
+  .hero-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    border: 1px solid var(--edge-standard);
+    background: var(--slot-surface);
+    color: var(--ink-secondary);
+  }
+
+  .badge.gold {
+    background: var(--duelist-gold-soft);
+    border-color: var(--duelist-gold-edge);
+    color: var(--duelist-gold);
+  }
+
+  .badge.cyan {
+    background: rgba(103, 193, 230, 0.12);
+    border-color: rgba(103, 193, 230, 0.32);
+    color: var(--status-cyan);
+  }
+
+  .badge.green {
+    background: rgba(91, 194, 126, 0.12);
+    border-color: rgba(91, 194, 126, 0.32);
+    color: var(--status-good);
+  }
+
+  .hero-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--ink-tertiary);
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-size: 28px;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--ink-primary);
+    margin-block-end: 10px;
+  }
+
+  .hero-en-sub {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-tertiary);
+    margin-block-start: 4px;
+    letter-spacing: 0;
+  }
+
+  .hero-lead {
+    color: var(--ink-secondary);
+    font-size: 14px;
+    margin-block-end: 14px;
+  }
+
+  .wip-banner {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 14px;
+    border-radius: var(--radius-md);
+    background: var(--duelist-gold-soft);
+    border: 1px solid var(--duelist-gold-edge);
+    font-size: 13px;
+    color: var(--ink-primary);
+    margin-block-end: 16px;
+  }
+
+  .wip-icon {
+    inline-size: 20px;
+    block-size: 20px;
+    border-radius: 50%;
+    background: var(--duelist-gold);
+    color: #14120c;
+    font-weight: 700;
+    font-size: 12px;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+    margin-block-start: 1px;
+  }
+
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .sub-panel {
+    background: var(--slot-surface);
+    border: 1px solid var(--edge-subtle);
+    border-radius: var(--radius-md);
+    padding: 15px 16px;
+  }
+
+  .sub-heading {
+    font-size: 14px;
+    font-weight: 600;
+    margin-block-end: 10px;
+    color: var(--ink-primary);
+  }
+
+  .sub-heading.gold { color: var(--duelist-gold); }
+  .sub-heading.cyan { color: var(--status-cyan); }
+  .sub-heading.unique { color: var(--rarity-unique); }
+
+  .clean-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13px;
+    color: var(--ink-secondary);
+  }
+
+  .clean-list li {
+    position: relative;
+    padding-inline-start: 14px;
+  }
+
+  .clean-list li::before {
+    content: "";
+    position: absolute;
+    inset-inline-start: 0;
+    inset-block-start: 8px;
+    inline-size: 5px;
+    block-size: 5px;
+    border-radius: 50%;
+    background: var(--duelist-gold);
+  }
+
+  .mini-cheatsheet {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-block-end: 12px;
+  }
+
+  .cheat-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12.5px;
+    padding-block-end: 6px;
+    border-block-end: 1px solid var(--edge-subtle);
+  }
+
+  .cheat-row:last-child {
+    border-block-end: 0;
+    padding-block-end: 0;
+  }
+
+  .cheat-k { color: var(--ink-tertiary); }
+  .cheat-v { color: var(--ink-primary); font-weight: 500; text-align: end; }
+
+  /* Блок регекса */
+  .regex-box {
+    background: var(--search-well);
+    border: 1px solid var(--edge-standard);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+  }
+
+  .regex-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--ink-secondary);
+    margin-block-end: 6px;
+  }
+
+  .regex-head.secondary {
+    margin-block-start: 10px;
+    color: var(--ink-tertiary);
+  }
+
+  .regex-code {
+    display: block;
+    font-size: 11.5px;
+    color: var(--duelist-gold);
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid var(--edge-subtle);
+    border-radius: 4px;
+    padding: 6px 8px;
+    word-break: break-all;
+    user-select: all;
+  }
+
+  .regex-code.muted {
+    color: var(--ink-tertiary);
+  }
+
+  .copy-btn {
+    padding: 4px 9px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    background: var(--duelist-gold-soft);
+    color: var(--duelist-gold);
+    border: 1px solid var(--duelist-gold-edge);
+    transition: background-color 120ms var(--ease-out), transform 120ms var(--ease-out);
+  }
+
+  .copy-btn:hover:not(:disabled) {
+    background: rgba(229, 179, 75, 0.24);
+  }
+
+  .copy-btn:active {
+    transform: scale(0.97);
+  }
+
+  .copy-btn.ghost {
+    background: var(--slot-surface);
+    color: var(--ink-secondary);
+    border-color: var(--edge-standard);
+  }
+
+  .copy-btn.ghost:hover:not(:disabled) {
+    color: var(--ink-primary);
+  }
+
+  /* === ЗАГОЛОВКИ СЕКЦИЙ === */
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    margin-block-end: 12px;
+  }
+
+  .section-title {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--ink-primary);
+  }
+
+  .section-en {
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-weight: 500;
+  }
+
+  .section-desc {
+    font-size: 13.5px;
+    color: var(--ink-secondary);
+    margin-block-end: 14px;
+  }
+
+  .active-stage-pill {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--duelist-gold);
+    background: var(--duelist-gold-soft);
+    border: 1px solid var(--duelist-gold-edge);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  /* Интерактивные встроенные термины (hover -> EN + описание) */
+  .term-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 0 5px;
+    border-radius: 4px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    background: rgba(255, 255, 255, 0.05);
+    border-block-end: 1px dotted var(--duelist-gold-edge);
+    cursor: pointer;
+    vertical-align: baseline;
+    transition: background-color 120ms var(--ease-out);
+  }
+
+  .term-chip:hover {
+    background: var(--duelist-gold-soft);
+    color: var(--duelist-gold);
+  }
+
+  .term-chip.kind-unique {
+    color: var(--rarity-unique);
+    border-color: rgba(214, 124, 60, 0.55);
+  }
+
+  .term-chip.kind-spirit {
+    color: var(--spirit-gold);
+  }
+
+  /* === 2. ПЛЮСЫ И МИНУСЫ === */
+  .sw-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+  }
+
+  .sw-box {
+    background: var(--slot-surface);
+    border: 1px solid var(--edge-subtle);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+  }
+
+  .sw-box h3 {
+    font-size: 13px;
+    font-weight: 600;
+    margin-block-end: 10px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .sw-box.pros h3 { color: var(--status-good); }
+  .sw-box.cons h3 { color: var(--status-bad); }
+
+  .sw-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .sw-list li {
+    font-size: 13px;
+    color: var(--ink-secondary);
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .sw-mark {
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .sw-box.pros .sw-mark { color: var(--status-good); }
+  .sw-box.cons .sw-mark { color: var(--status-bad); }
+
+  /* === 3. КАРТОЧКИ ВАРИАНТОВ === */
+  .variants-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .variant-card {
+    text-align: start;
+    background: var(--slot-surface);
+    border: 1px solid var(--edge-subtle);
+    border-radius: var(--radius-md);
+    padding: 13px 14px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    transition: border-color 140ms var(--ease-out), background-color 140ms var(--ease-out), transform 120ms var(--ease-out);
+  }
+
+  .variant-card:hover:not(:disabled) {
+    background: var(--slot-hover);
+    border-color: var(--edge-emphasis);
+  }
+
+  .variant-card:active {
+    transform: scale(0.985);
+  }
+
+  .variant-card.is-active {
+    border-color: var(--duelist-gold);
+    background: rgba(229, 179, 75, 0.08);
+  }
+
+  .variant-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+  }
+
+  .variant-card-name {
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--ink-primary);
+  }
+
+  .variant-card.is-active .variant-card-name {
+    color: var(--duelist-gold);
+  }
+
+  .variant-card-tag {
+    font-size: 11px;
+    color: var(--ink-tertiary);
+  }
+
+  .variant-card-desc {
+    font-size: 12px;
+    color: var(--ink-secondary);
+    line-height: 1.45;
+  }
+
+  /* === 4. ЭКИПИРОВКА (PAPERDOLL + ПРИОРИТЕТЫ) === */
+  .panel-inner {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .wip-placeholder {
+    padding: 18px;
+    border-radius: var(--radius-md);
+    background: var(--slot-surface);
+    border: 1px dashed var(--edge-emphasis);
+    color: var(--ink-secondary);
+    font-size: 13.5px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .weapon-sets-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .weapon-set-switcher {
+    display: inline-flex;
+    background: var(--search-well);
+    border: 1px solid var(--edge-standard);
+    border-radius: var(--radius-sm);
+    padding: 3px;
+    gap: 3px;
+  }
+
+  .wset-btn {
+    padding: 5px 11px;
+    border-radius: 4px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--ink-tertiary);
+    cursor: pointer;
+    transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out);
+  }
+
+  .wset-btn:hover:not(.is-active) {
+    color: var(--ink-primary);
+  }
+
+  .wset-btn.is-active {
+    background: var(--duelist-gold-soft);
+    color: var(--duelist-gold);
+  }
+
+  .equip-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .gear-slot {
+    position: relative;
+    text-align: start;
+    background: var(--slot-surface);
+    border: 1px solid var(--edge-subtle);
+    border-inline-start: 3px solid var(--rarity-rare);
+    border-radius: var(--radius-md);
+    padding: 12px 13px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    transition: background-color 120ms var(--ease-out), border-color 120ms var(--ease-out);
+  }
+
+  .gear-slot:hover {
+    background: var(--slot-hover);
+    border-color: var(--edge-emphasis);
+  }
+
+  .gear-slot.rarity-unique {
+    border-inline-start-color: var(--rarity-unique);
+    background: linear-gradient(90deg, var(--rarity-unique-bg), var(--slot-surface) 45%);
+  }
+
+  .gear-slot.rarity-rare {
+    border-inline-start-color: var(--rarity-rare);
+  }
+
+  .gear-slot.rarity-magic {
+    border-inline-start-color: var(--rarity-magic);
+  }
+
+  .gear-slot.rarity-normal {
+    border-inline-start-color: var(--rarity-normal);
+  }
+
+  .gear-slot.weapon-featured {
+    grid-column: 1 / -1;
+  }
+
+  .gear-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .gear-slot-type {
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--ink-tertiary);
+  }
+
+  .prio-pill {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--duelist-gold);
+    background: var(--duelist-gold-soft);
+    border: 1px solid var(--duelist-gold-edge);
+    border-radius: 4px;
+    padding: 1px 6px;
+  }
+
+  .gear-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  .gear-slot.rarity-unique .gear-name { color: var(--rarity-unique); }
+  .gear-slot.rarity-rare .gear-name { color: var(--rarity-rare); }
+  .gear-slot.rarity-magic .gear-name { color: var(--rarity-magic); }
+
+  .gear-base {
+    font-size: 12px;
+    color: var(--ink-tertiary);
+  }
+
+  .gear-mods {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin-block-start: 4px;
+    font-size: 12px;
+    color: var(--ink-secondary);
+  }
+
+  .gear-mods li {
+    padding-inline-start: 10px;
+    position: relative;
+  }
+
+  .gear-mods li::before {
+    content: "·";
+    position: absolute;
+    inset-inline-start: 0;
+    color: var(--ink-muted);
+    font-weight: 700;
+  }
+
+  .flasks-row {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .flask-card {
+    text-align: start;
+    background: var(--slot-surface);
+    border: 1px solid var(--edge-subtle);
+    border-radius: var(--radius-sm);
+    padding: 10px 12px;
+    cursor: pointer;
+    transition: background-color 120ms var(--ease-out);
+  }
+
+  .flask-card:hover {
+    background: var(--slot-hover);
+  }
+
+  .flask-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    display: block;
+  }
+
+  .flask-note {
+    font-size: 11.5px;
+    color: var(--ink-tertiary);
+    margin-block-start: 2px;
+    display: block;
+  }
+
+  .sub-block {
+    margin-block-start: 18px;
+    padding-block-start: 16px;
+    border-block-start: 1px solid var(--edge-subtle);
+  }
+
+  .stat-prio-table {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--edge-subtle);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+  }
+
+  .stat-prio-row {
+    display: grid;
+    grid-template-columns: 230px minmax(0, 1fr);
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--slot-surface);
+    font-size: 13px;
+  }
+
+  .stat-prio-row:not(:last-child) {
+    border-block-end: 1px solid var(--edge-subtle);
+  }
+
+  .stat-prio-slot {
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  .stat-prio-val {
+    color: var(--ink-secondary);
+  }
+
+  .tips-strip {
+    margin-block-start: 10px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    background: rgba(91, 194, 126, 0.08);
+    border: 1px solid rgba(91, 194, 126, 0.25);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+  }
+
+  .tips-strip strong {
+    color: var(--status-good);
+  }
+
+  .uniques-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .unique-card {
+    background: var(--slot-surface);
+    border: 1px solid var(--edge-subtle);
+    border-inline-start: 3px solid var(--rarity-unique);
+    border-radius: var(--radius-md);
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .unique-card.highlight {
+    grid-column: 1 / -1;
+    border-color: rgba(214, 124, 60, 0.42);
+    background: linear-gradient(90deg, rgba(214, 124, 60, 0.12), var(--slot-surface) 55%);
+  }
+
+  .unique-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .unique-role {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--duelist-gold);
+  }
+
+  .unique-card p {
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+  }
+
+  /* === 5. КАМНИ УМЕНИЙ === */
+  .gem-capacity-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 18px;
+    padding: 10px 14px;
+    background: var(--slot-surface);
+    border: 1px solid var(--edge-subtle);
+    border-radius: var(--radius-md);
+    font-size: 12.5px;
+  }
+
+  .cap-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .cap-label {
+    color: var(--ink-tertiary);
+    font-weight: 500;
+  }
+
+  .attr-val {
+    font-family: var(--font-mono);
+    font-weight: 600;
+  }
+
+  .attr-val.str { color: var(--attr-str); }
+  .attr-val.dex { color: var(--attr-dex); }
+  .attr-val.int { color: var(--attr-int); }
+  .attr-val.spirit { color: var(--spirit-gold); }
+
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .skill-card {
+    background: var(--slot-surface);
+    border: 1px solid var(--edge-subtle);
+    border-radius: var(--radius-md);
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .skill-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    text-align: start;
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    padding: 4px;
+    margin: -4px;
+    transition: background-color 120ms var(--ease-out);
+  }
+
+  .skill-head:hover {
+    background: var(--slot-hover);
+  }
+
+  .gem-socket {
+    inline-size: 32px;
+    block-size: 32px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    flex-shrink: 0;
+    border: 1px solid var(--edge-emphasis);
+    background: var(--codex-panel);
+  }
+
+  .gem-socket.str { border-color: rgba(224, 93, 93, 0.55); color: var(--attr-str); background: rgba(224, 93, 93, 0.12); }
+  .gem-socket.dex { border-color: rgba(91, 194, 126, 0.55); color: var(--attr-dex); background: rgba(91, 194, 126, 0.12); }
+  .gem-socket.int { border-color: rgba(92, 162, 235, 0.55); color: var(--attr-int); background: rgba(92, 162, 235, 0.12); }
+  .gem-socket.strdex,
+  .gem-socket.dexint { border-color: rgba(212, 163, 89, 0.55); color: var(--attr-hybrid); background: rgba(212, 163, 89, 0.12); }
+
+  .skill-title-wrap {
+    display: flex;
+    flex-direction: column;
+    min-inline-size: 0;
+    flex: 1;
+  }
+
+  .skill-name-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .skill-name {
+    font-size: 14.5px;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  .spirit-pill {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--spirit-gold);
+    background: rgba(223, 192, 115, 0.12);
+    border: 1px solid rgba(223, 192, 115, 0.34);
+    border-radius: 999px;
+    padding: 1px 7px;
+    flex-shrink: 0;
+  }
+
+  .skill-note {
+    font-size: 12px;
+    color: var(--ink-tertiary);
+    margin-block-start: 2px;
+  }
+
+  .supports-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding-inline-start: 10px;
+    border-inline-start: 2px solid var(--edge-subtle);
+    margin-inline-start: 14px;
+  }
+
+  .support-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 8px;
+    border-radius: var(--radius-sm);
+    background: rgba(255, 255, 255, 0.025);
+    cursor: pointer;
+    text-align: start;
+    transition: background-color 120ms var(--ease-out);
+  }
+
+  .support-row:hover {
+    background: var(--slot-hover);
+  }
+
+  .sup-dot {
+    inline-size: 9px;
+    block-size: 9px;
+    border-radius: 50%;
+    flex-shrink: 0;
+  }
+
+  .sup-dot.str { background: var(--attr-str); }
+  .sup-dot.dex { background: var(--attr-dex); }
+  .sup-dot.int { background: var(--attr-int); }
+
+  .sup-name {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-primary);
+  }
+
+  .no-supports {
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-style: italic;
+    padding-inline-start: 24px;
+  }
+
+  .notes-box {
+    background: var(--slot-surface);
+    border: 1px solid var(--edge-subtle);
+    border-radius: var(--radius-md);
+    padding: 13px 15px;
+  }
+
+  .notes-box h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--duelist-gold);
+    margin-block-end: 8px;
+  }
+
+  .priority-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .prio-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 9px;
+    border-radius: var(--radius-sm);
+    background: var(--codex-panel);
+    border: 1px solid var(--edge-subtle);
+    font-size: 12px;
+    cursor: pointer;
+    transition: border-color 120ms var(--ease-out);
+  }
+
+  .prio-chip:hover {
+    border-color: var(--duelist-gold-edge);
+  }
+
+  .prio-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--duelist-gold);
+    font-weight: 600;
+  }
+
+  /* === 6. ВОСХОЖДЕНИЕ И ДРЕВО === */
+  .tree-summary-box {
+    background: var(--slot-surface);
+    border: 1px solid var(--edge-subtle);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .tree-counters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .tree-counter {
+    padding: 4px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--codex-panel);
+    border: 1px solid var(--edge-subtle);
+    font-size: 12px;
+    color: var(--ink-secondary);
+  }
+
+  .tree-counter strong {
+    font-family: var(--font-mono);
+    color: var(--duelist-gold);
+    margin-inline-start: 4px;
+  }
+
+  .asc-header-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    margin-block-end: 12px;
+  }
+
+  .muted-note {
+    font-size: 12.5px;
+    color: var(--ink-tertiary);
+    margin-block-start: 2px;
+  }
+
+  .asc-mode-tabs {
+    display: inline-flex;
+    border-block-end: 1px solid var(--edge-subtle);
+    gap: 2px;
+  }
+
+  .asc-panel-inner {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
+  .asc-card {
+    background: var(--slot-surface);
+    border: 1px solid var(--edge-subtle);
+    border-radius: var(--radius-md);
+    padding: 13px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .asc-card:has(input:checked) {
+    border-color: rgba(91, 194, 126, 0.42);
+    background: rgba(91, 194, 126, 0.06);
+  }
+
+  .asc-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .asc-step-check {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--duelist-gold);
+  }
+
+  .asc-step-check input {
+    inline-size: 16px;
+    block-size: 16px;
+    cursor: pointer;
+  }
+
+  .asc-name-btn {
+    text-align: start;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    cursor: pointer;
+    border-block-end: 1px dotted var(--edge-emphasis);
+    align-self: flex-start;
+  }
+
+  .asc-name-btn:hover {
+    color: var(--duelist-gold);
+    border-color: var(--duelist-gold);
+  }
+
+  .asc-hint {
+    font-size: 11.5px;
+    color: var(--ink-muted);
+  }
+
+  /* 27 Ключевых талантов */
+  .notables-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 10px;
+    margin-block-end: 12px;
+  }
+
+  .filter-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .filter-pill {
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--ink-tertiary);
+    background: var(--slot-surface);
+    border: 1px solid var(--edge-subtle);
+    cursor: pointer;
+    transition: color 120ms var(--ease-out), border-color 120ms var(--ease-out), background-color 120ms var(--ease-out);
+  }
+
+  .filter-pill:hover:not(.is-active) {
+    color: var(--ink-primary);
+    border-color: var(--edge-standard);
+  }
+
+  .filter-pill.is-active {
+    background: var(--duelist-gold-soft);
+    border-color: var(--duelist-gold-edge);
+    color: var(--duelist-gold);
+  }
+
+  .notables-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .notable-card {
+    background: var(--slot-surface);
+    border: 1px solid var(--edge-subtle);
+    border-radius: var(--radius-sm);
+    padding: 10px 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    transition: border-color 120ms var(--ease-out), background-color 120ms var(--ease-out);
+  }
+
+  .notable-card:hover {
+    background: var(--slot-hover);
+    border-color: var(--edge-standard);
+  }
+
+  .notable-card.is-keystone {
+    border-color: var(--duelist-gold-edge);
+    background: rgba(229, 179, 75, 0.06);
+  }
+
+  .notable-card:has(input:checked) {
+    border-color: rgba(91, 194, 126, 0.45);
+    opacity: 0.85;
+  }
+
+  .notable-top {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+
+  .notable-top input {
+    inline-size: 15px;
+    block-size: 15px;
+    cursor: pointer;
+    flex-shrink: 0;
+  }
+
+  .notable-num {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    min-inline-size: 18px;
+  }
+
+  .notable-btn {
+    text-align: start;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    cursor: pointer;
+    flex: 1;
+    min-inline-size: 0;
+  }
+
+  .notable-btn:hover {
+    color: var(--duelist-gold);
+  }
+
+  .notable-card.is-keystone .notable-btn {
+    color: var(--duelist-gold);
+  }
+
+  .notable-early {
+    font-size: 10px;
+    font-weight: 600;
+    color: var(--status-good);
+    background: rgba(91, 194, 126, 0.12);
+    padding: 1px 5px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+
+  .notable-stat {
+    font-size: 11.5px;
+    color: var(--ink-tertiary);
+    line-height: 1.4;
+  }
+
+  /* === 7. КВЕСТЫ === */
+  .progress-badge {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--status-good);
+    background: rgba(91, 194, 126, 0.12);
+    border: 1px solid rgba(91, 194, 126, 0.34);
+    padding: 3px 10px;
+    border-radius: 999px;
+  }
+
+  .quests-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .quest-row {
+    display: grid;
+    grid-template-columns: auto 84px minmax(0, 1fr);
+    align-items: start;
+    gap: 12px;
+    padding: 10px 13px;
+    border-radius: var(--radius-sm);
+    background: var(--slot-surface);
+    border: 1px solid var(--edge-subtle);
+    cursor: pointer;
+    transition: background-color 120ms var(--ease-out), border-color 120ms var(--ease-out);
+  }
+
+  .quest-row:hover {
+    background: var(--slot-hover);
+  }
+
+  .quest-row:has(input:checked) {
+    border-color: rgba(91, 194, 126, 0.36);
+    background: rgba(91, 194, 126, 0.06);
+  }
+
+  .quest-row:has(input:checked) .quest-title {
+    text-decoration: line-through;
+    color: var(--ink-tertiary);
+  }
+
+  .quest-row input {
+    inline-size: 16px;
+    block-size: 16px;
+    margin-block-start: 2px;
+    cursor: pointer;
+  }
+
+  .quest-act {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--duelist-gold);
+    padding-block-start: 1px;
+  }
+
+  .quest-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .quest-title {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  .quest-reward {
+    font-size: 12.5px;
+    color: var(--status-good);
+  }
+
+  /* === 8. КОМБО === */
+  .combos-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .combo-card {
+    background: var(--slot-surface);
+    border: 1px solid var(--edge-subtle);
+    border-radius: var(--radius-md);
+    padding: 14px 15px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .combo-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .combo-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink-primary);
+  }
+
+  .combo-badge {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--status-cyan);
+    background: rgba(103, 193, 230, 0.11);
+    border: 1px solid rgba(103, 193, 230, 0.28);
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .combo-chain {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .combo-step {
+    background: var(--codex-panel);
+    border: 1px solid var(--edge-standard);
+    border-radius: var(--radius-sm);
+    padding: 6px 9px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    cursor: pointer;
+    text-align: start;
+    transition: border-color 120ms var(--ease-out);
+  }
+
+  .combo-step:hover {
+    border-color: var(--duelist-gold-edge);
+  }
+
+  .combo-step-skill {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--duelist-gold);
+  }
+
+  .combo-step-action {
+    font-size: 11px;
+    color: var(--ink-tertiary);
+  }
+
+  .combo-arrow {
+    color: var(--ink-muted);
+    font-weight: 700;
+    font-size: 13px;
+  }
+
+  .combo-tip {
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+  }
+
+  /* === 9. АККОРДЕОНЫ (<details>) === */
+  .accordion-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  details {
+    background: var(--slot-surface);
+    border: 1px solid var(--edge-subtle);
+    border-radius: var(--radius-sm);
+  }
+
+  details.regex-details,
+  details.extra-notables {
+    margin-block-start: 10px;
+    background: rgba(255, 255, 255, 0.02);
+  }
+
+  summary {
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 14px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--ink-primary);
+    cursor: pointer;
+    user-select: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::before {
+    content: "";
+    inline-size: 8px;
+    block-size: 8px;
+    flex-shrink: 0;
+    border-inline-end: 2px solid var(--duelist-gold);
+    border-block-end: 2px solid var(--duelist-gold);
+    transform: rotate(-45deg);
+    margin-inline-end: 2px;
+  }
+
+  details[open] > summary::before {
+    transform: rotate(45deg);
+  }
+
+  details::details-content {
+    interpolate-size: allow-keywords;
+    overflow: clip;
+    contain: layout;
+  }
+
+  details:not([open])::details-content {
+    block-size: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    summary::before {
+      transition: transform 180ms var(--ease-out);
+    }
+    details::details-content {
+      transition: block-size 220ms var(--ease-out), content-visibility 220ms allow-discrete;
+    }
+  }
+
+  .details-body {
+    padding: 0 14px 12px 30px;
+    font-size: 13px;
+    color: var(--ink-secondary);
+  }
+
+  .changelog-strip {
+    margin-block-start: 14px;
+    padding: 10px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--slot-surface);
+    border: 1px solid var(--edge-subtle);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 12.5px;
+    color: var(--ink-tertiary);
+  }
+
+  .changelog-badge {
+    font-family: var(--font-mono);
+    font-weight: 700;
+    font-size: 11px;
+    color: var(--duelist-gold);
+    background: var(--duelist-gold-soft);
+    border: 1px solid var(--duelist-gold-edge);
+    padding: 2px 7px;
+    border-radius: 4px;
+  }
+
+  /* === ПРАВАЯ КОЛОНКА (SIDE RAIL) === */
+  .side-rail {
+    position: sticky;
+    inset-block-start: 116px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .rail-card {
+    background: var(--codex-panel);
+    border: 1px solid var(--edge-subtle);
+    border-radius: var(--radius-lg);
+    padding: 15px 16px;
+  }
+
+  .rail-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-block-end: 10px;
+  }
+
+  .rail-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--ink-primary);
+    margin-block-end: 10px;
+  }
+
+  .rail-head .rail-title {
+    margin-block-end: 0;
+  }
+
+  .text-btn {
+    font-size: 11.5px;
+    color: var(--ink-tertiary);
+    cursor: pointer;
+  }
+
+  .text-btn:hover {
+    color: var(--status-bad);
+  }
+
+  .toc-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .toc-list a {
+    display: block;
+    padding: 6px 10px;
+    border-radius: var(--radius-sm);
+    border-inline-start: 2px solid transparent;
+    font-size: 12.5px;
+    color: var(--ink-tertiary);
+    transition: background-color 120ms var(--ease-out), color 120ms var(--ease-out), border-color 120ms var(--ease-out);
+  }
+
+  .toc-list a:hover {
+    color: var(--ink-primary);
+    background: var(--slot-surface);
+    text-decoration: none;
+  }
+
+  .toc-list a.is-current {
+    color: var(--duelist-gold);
+    background: var(--slot-surface);
+    border-inline-start-color: var(--duelist-gold);
+    font-weight: 600;
+  }
+
+  .prog-row {
+    margin-block-end: 10px;
+  }
+
+  .prog-row:last-child {
+    margin-block-end: 0;
+  }
+
+  .prog-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--ink-secondary);
+    margin-block-end: 4px;
+  }
+
+  .prog-bar {
+    block-size: 6px;
+    border-radius: 999px;
+    background: var(--search-well);
+    overflow: hidden;
+  }
+
+  .prog-bar > span {
+    display: block;
+    block-size: 100%;
+    inline-size: 0%;
+    background: var(--duelist-gold);
+    border-radius: 999px;
+    transition: inline-size 220ms var(--ease-out);
+  }
+
+  .rail-links {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .rail-links a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 7px 10px;
+    border-radius: var(--radius-sm);
+    background: var(--slot-surface);
+    border: 1px solid var(--edge-subtle);
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+  }
+
+  .rail-links a:hover {
+    color: var(--duelist-gold);
+    border-color: var(--duelist-gold-edge);
+    text-decoration: none;
+  }
+
+  /* === ВСПЛЫВАЮЩАЯ ПОДСКАЗКА (POPOVER="HINT") === */
+  .poe-tooltip {
+    inline-size: min(360px, calc(100vw - 24px));
+    padding: 13px 15px;
+    border-radius: var(--radius-md);
+    background: var(--popover-surface);
+    color: var(--ink-primary);
+    border: 1px solid var(--duelist-gold-edge);
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.65);
+    inset: auto;
+    margin: 0;
+    position: fixed;
+    z-index: 100;
+  }
+
+  .poe-tooltip.kind-unique {
+    border-color: rgba(214, 124, 60, 0.7);
+  }
+
+  .tt-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 10px;
+    padding-block-end: 8px;
+    border-block-end: 1px solid var(--edge-subtle);
+  }
+
+  .tt-ru {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--ink-primary);
+  }
+
+  .poe-tooltip.kind-unique .tt-ru {
+    color: var(--rarity-unique);
+  }
+
+  .tt-en-row {
+    margin-block-start: 3px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+  }
+
+  .tt-en-label {
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: #14120c;
+    background: var(--duelist-gold);
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+
+  .tt-en {
+    color: var(--duelist-gold);
+    font-weight: 600;
+  }
+
+  .tt-kind {
+    font-size: 10.5px;
+    font-weight: 600;
+    color: var(--ink-tertiary);
+    background: var(--codex-panel);
+    border: 1px solid var(--edge-subtle);
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  .tt-base {
+    font-size: 12px;
+    color: var(--ink-tertiary);
+    margin-block-start: 7px;
+  }
+
+  .tt-desc {
+    font-size: 12.5px;
+    color: var(--ink-secondary);
+    margin-block-start: 8px;
+    line-height: 1.48;
+  }
+
+  .tt-mods {
+    list-style: none;
+    margin-block-start: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+    color: #8eb7ff;
+  }
+
+  .tt-mods li {
+    padding-inline-start: 10px;
+    position: relative;
+  }
+
+  .tt-mods li::before {
+    content: "•";
+    position: absolute;
+    inset-inline-start: 0;
+    color: var(--duelist-gold);
+  }
+
+  .tt-note {
+    margin-block-start: 8px;
+    padding: 7px 9px;
+    border-radius: 5px;
+    background: var(--duelist-gold-soft);
+    font-size: 12px;
+    color: var(--ink-primary);
+  }
+
+  .tt-footer {
+    margin-block-start: 10px;
+    padding-block-start: 8px;
+    border-block-start: 1px solid var(--edge-subtle);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .tt-btn {
+    padding: 4px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--slot-surface);
+    border: 1px solid var(--edge-standard);
+    color: var(--ink-secondary);
+    cursor: pointer;
+  }
+
+  .tt-btn:hover {
+    color: var(--duelist-gold);
+    border-color: var(--duelist-gold-edge);
+  }
+
+  .tt-link {
+    margin-inline-start: auto;
+    font-size: 11.5px;
+    font-weight: 600;
+  }
+
+  /* Тост */
+  .toast {
+    position: fixed;
+    inset-block-end: 20px;
+    inset-inline-end: 20px;
+    z-index: 120;
+    padding: 9px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--popover-surface);
+    border: 1px solid var(--duelist-gold-edge);
+    color: var(--ink-primary);
+    font-size: 12.5px;
+    font-weight: 500;
+    box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5);
+  }
+
+  /* Подсветка при переходе из поиска */
+  .flash-highlight {
+    box-shadow: 0 0 0 2px var(--duelist-gold);
+  }
+
+  .clause-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 5px 0;
+    border-block-end: 1px solid var(--edge-subtle);
+    font-size: 12px;
+  }
+
+  .clause-row:last-child {
+    border-block-end: 0;
+  }
+}
+
+@layer utilities {
+  .sr-only {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+}
+
+/* === АДАПТИВНОСТЬ === */
+@media (max-width: 1080px) {
+  .page-shell {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .side-rail {
+    position: static;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .toc-card {
+    grid-column: 1 / -1;
+  }
+  .toc-list {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 4px;
+  }
+}
+
+@media (max-width: 780px) {
+  .topbar-inner {
+    flex-wrap: wrap;
+    padding: 10px 14px;
+  }
+  .search-wrap {
+    order: 3;
+    flex-basis: 100%;
+    max-inline-size: none;
+  }
+  .page-shell {
+    padding: 14px;
+  }
+  .codex-card {
+    padding: 16px;
+  }
+  .overview-grid,
+  .sw-grid,
+  .variants-grid,
+  .equip-grid,
+  .flasks-row,
+  .uniques-grid,
+  .skills-grid,
+  .asc-panel-inner,
+  .notables-grid,
+  .combos-grid,
+  .side-rail,
+  .toc-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .stat-prio-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+}
