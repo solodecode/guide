@@ -1123,6 +1123,15 @@
     background: var(--slot-hover);
   }
 
+  .flask-card.rarity-unique {
+    border-inline-start: 3px solid var(--rarity-unique);
+    background: linear-gradient(90deg, var(--rarity-unique-bg), var(--slot-surface) 45%);
+  }
+
+  .flask-card.rarity-unique .flask-name {
+    color: var(--rarity-unique);
+  }
+
   .flask-name {
     font-size: 13px;
     font-weight: 600;

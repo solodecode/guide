@@ -584,9 +584,14 @@ function renderEquipmentSection() {
           <div class="flasks-row">
             ${eq.flasks
               .map((f) => {
-                const ttKey = registerTooltip({ ru: f.ru, en: f.en, kind: "flask", desc: f.note });
+                const ttKey =
+                  f.glossaryId && GLOSSARY[f.glossaryId]
+                    ? registerGlossaryTooltip(f.glossaryId)
+                    : registerTooltip({ ru: f.ru, en: f.en, kind: "flask", desc: f.note });
+                const rarityCls = f.rarity ? ` rarity-${f.rarity}` : "";
+                const searchAttr = f.glossaryId ? ` data-search-id="eq-${escapeHtml(f.glossaryId)}"` : "";
                 return `
-                  <button type="button" class="flask-card" data-tt="${ttKey}">
+                  <button type="button" class="flask-card${rarityCls}" data-tt="${ttKey}"${searchAttr}>
                     <span class="flask-name">${escapeHtml(f.ru)}</span>
                     <span class="flask-note">${escapeHtml(f.note)}</span>
                   </button>
@@ -969,7 +974,13 @@ function renderAscendancyAndNotables() {
 
   // Доп. ранние таланты
   document.getElementById("extra-notables-list").innerHTML = EXTRA_LEVELING_NOTABLES.map((n, idx) => {
-    const ttKey = registerTooltip({ ru: n.ru, en: n.en, kind: "notable", desc: n.noteRu });
+    const ttKey = registerTooltip({
+      ru: n.ru,
+      en: n.en,
+      kind: "notable",
+      desc: n.noteRu,
+      poe2db: n.poe2db || "",
+    });
     return `<div class="clause-row" data-search-id="extra-notable-${idx}"><button type="button" class="term-chip" data-tt="${ttKey}">${escapeHtml(n.ru)}</button><span style="color:var(--ink-tertiary)">${escapeHtml(n.noteRu)}</span></div>`;
   }).join("");
 }
@@ -1140,12 +1151,19 @@ function buildSearchIndex() {
     const matchedVars = VARIANTS.filter((v) =>
       v.skills.some((s) => s.id === id || s.supports.includes(id))
     ).map((v) => v.id);
+    const eqVars =
+      entry.kind === "unique"
+        ? VARIANTS.filter((v) => {
+            const eq = EQUIPMENT[v.equipmentSet];
+            return eq && (eq.slots?.some((s) => s.glossaryId === id) || eq.flasks?.some((f) => f.glossaryId === id));
+          }).map((v) => v.id)
+        : [];
     searchIndex.push({
       ru: entry.ru,
       en: entry.en,
       tag: KIND_LABELS[entry.kind] || "Справка",
       section: entry.kind === "unique" ? "equipment" : "skills",
-      variants: matchedVars.length ? matchedVars : entry.kind === "unique" ? ["endgame"] : [],
+      variants: matchedVars.length ? matchedVars : eqVars.length ? eqVars : entry.kind === "unique" ? ["endgame"] : [],
       selector: entry.kind === "unique" ? `[data-search-id="uniq-${id}"], [data-search-id="eq-${id}"]` : `[data-search-id="gem-${id}"]`,
     });
   }
