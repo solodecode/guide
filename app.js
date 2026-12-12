@@ -553,6 +553,13 @@ function renderEquipmentCard(item, extraClass = "") {
   `;
 }
 
+function renderWeaponSet(weaponEntry) {
+  if (Array.isArray(weaponEntry)) {
+    return weaponEntry.map((item) => renderEquipmentCard(item)).join("");
+  }
+  return renderEquipmentCard(weaponEntry, "weapon-featured");
+}
+
 function renderEquipmentSection() {
   const container = document.getElementById("equipment-panels");
 
@@ -612,17 +619,17 @@ function renderEquipmentSection() {
         <div class="panel-inner">
           ${tipHtml}
           <div class="weapon-sets-bar">
-            <span class="muted-note">Наведите на любой слот для английского названия, всех свойств и копирования. Номер <strong>#1–#10</strong> — приоритет апгрейда.</span>
+            <span class="muted-note">Наведите на любой слот для английского названия, всех свойств и копирования. Номер <strong>#1, #2…</strong> — приоритет апгрейда.</span>
             <div class="weapon-set-switcher" role="group" aria-label="Набор оружия">
               <button type="button" class="wset-btn ${state.weaponSet === "set1" ? "is-active" : ""}" aria-pressed="${state.weaponSet === "set1"}" data-wset="set1">Набор I (Меч)</button>
-              <button type="button" class="wset-btn ${state.weaponSet === "set2" ? "is-active" : ""}" aria-pressed="${state.weaponSet === "set2"}" data-wset="set2">Набор II (Кинжал)</button>
-              <button type="button" class="wset-btn ${state.weaponSet === "set3" ? "is-active" : ""}" aria-pressed="${state.weaponSet === "set3"}" data-wset="set3">Набор III (Огонь)</button>
+              <button type="button" class="wset-btn ${state.weaponSet === "set2" ? "is-active" : ""}" aria-pressed="${state.weaponSet === "set2"}" data-wset="set2">Набор II (Кинжал / Щит)</button>
+              <button type="button" class="wset-btn ${state.weaponSet === "set3" ? "is-active" : ""}" aria-pressed="${state.weaponSet === "set3"}" data-wset="set3">Набор III (Парные)</button>
             </div>
           </div>
 
           <div class="equip-grid" data-equip-grid="${v.equipmentSet}">
-            <div class="weapon-slot-host weapon-featured" data-weapon-host="${v.equipmentSet}" style="grid-column: 1 / -1; display: grid;">
-              ${renderEquipmentCard(eq.weapons[state.weaponSet], "weapon-featured")}
+            <div class="weapon-slot-host" data-weapon-host="${v.equipmentSet}">
+              ${renderWeaponSet(eq.weapons[state.weaponSet])}
             </div>
             ${eq.slots.map((slot) => renderEquipmentCard(slot)).join("")}
           </div>
@@ -647,7 +654,7 @@ function renderEquipmentSection() {
     });
     container.querySelectorAll("[data-weapon-host]").forEach((host) => {
       const setName = host.dataset.weaponHost;
-      host.innerHTML = renderEquipmentCard(EQUIPMENT[setName].weapons[state.weaponSet], "weapon-featured");
+      host.innerHTML = renderWeaponSet(EQUIPMENT[setName].weapons[state.weaponSet]);
     });
   });
 
@@ -875,7 +882,7 @@ function renderAscendancyAndNotables() {
       });
       return `
         <article class="asc-card" data-search-id="asc-repick-${node.step}">
-          <span class="badge gold" style="align-self:flex-start">Шаг ${node.step} · Лейтгейм-респек</span>
+          <span class="badge gold" style="align-self:flex-start">${escapeHtml(node.badgeRu || `Опция ${node.step} · Свободный выбор`)}</span>
           <button type="button" class="asc-name-btn" data-tt="${ttKey}">${escapeHtml(node.ru)}</button>
           <p style="font-size:12.5px; color:var(--ink-secondary)">${escapeHtml(node.noteRu)}</p>
         </article>
@@ -1155,7 +1162,13 @@ function buildSearchIndex() {
       entry.kind === "unique"
         ? VARIANTS.filter((v) => {
             const eq = EQUIPMENT[v.equipmentSet];
-            return eq && (eq.slots?.some((s) => s.glossaryId === id) || eq.flasks?.some((f) => f.glossaryId === id));
+            if (!eq) return false;
+            const weaponItems = Object.values(eq.weapons || {}).flatMap((w) => (Array.isArray(w) ? w : [w]));
+            return (
+              weaponItems.some((w) => w?.glossaryId === id) ||
+              eq.slots?.some((s) => s.glossaryId === id) ||
+              eq.flasks?.some((f) => f.glossaryId === id)
+            );
           }).map((v) => v.id)
         : [];
     searchIndex.push({
@@ -1204,11 +1217,10 @@ function buildSearchIndex() {
   }
 
   for (const a of ASCENDANCY.lateEndgameRepick) {
-    if (a.step <= 2) continue;
     searchIndex.push({
       ru: a.ru,
       en: a.en,
-      tag: `Респек восх. #${a.step}`,
+      tag: `Опция восх. #${a.step}`,
       section: "passives",
       variants: [],
       ascTab: "repick",

@@ -998,6 +998,13 @@
     gap: 10px;
   }
 
+  .weapon-slot-host {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+
   .gear-slot {
     position: relative;
     text-align: start;
@@ -2333,6 +2340,7 @@
   .sw-grid,
   .variants-grid,
   .equip-grid,
+  .weapon-slot-host,
   .flasks-row,
   .uniques-grid,
   .skills-grid,
