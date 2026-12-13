@@ -29,6 +29,7 @@ const KIND_LABELS = {
   ascendancy: "Восхождение",
   quest: "Награда за квест",
   flask: "Флакон / Оберег",
+  jewel: "Самоцвет",
 };
 
 // === СОСТОЯНИЕ И LOCALSTORAGE ===
@@ -610,6 +611,33 @@ function renderEquipmentSection() {
       `
       : "";
 
+    const jewelsHtml = eq.jewels?.length
+      ? `
+        <div>
+          <h3 class="sub-heading" style="margin-block-end:8px">Самоцветы</h3>
+          <div class="flasks-row">
+            ${eq.jewels
+              .map((j) => {
+                const ttKey = registerTooltip({
+                  ru: j.ru,
+                  en: j.en,
+                  kind: "jewel",
+                  desc: j.note,
+                  poe2db: j.poe2db || "",
+                });
+                return `
+                  <button type="button" class="flask-card" data-tt="${ttKey}">
+                    <span class="flask-name">${escapeHtml(j.ru)}</span>
+                    <span class="flask-note">${escapeHtml(j.note)}</span>
+                  </button>
+                `;
+              })
+              .join("")}
+          </div>
+        </div>
+      `
+      : "";
+
     const tipHtml = eq.tipRu
       ? `<div class="notes-box" style="margin-block-end:4px"><p style="font-size:13px; color:var(--ink-secondary)">${escapeHtml(eq.tipRu)}</p></div>`
       : "";
@@ -635,6 +663,7 @@ function renderEquipmentSection() {
           </div>
 
           ${flasksHtml}
+          ${jewelsHtml}
         </div>
       </div>
     `;
