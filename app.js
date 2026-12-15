@@ -568,6 +568,23 @@ function renderEquipmentSection() {
     const isSelected = v.id === state.variant;
     const hiddenAttr = isSelected ? "" : 'hidden="until-found"';
 
+    if (v.equipmentSet === "live" && v.liveUrl) {
+      return `
+        <div role="tabpanel" id="eq-panel-${v.id}" data-variant-panel="${v.id}" ${hiddenAttr}>
+          <div class="panel-inner">
+            <div class="wip-placeholder">
+              <strong>Живой профиль персонажа Ronarray перенесён на poe.ninja.</strong>
+              <span>${escapeHtml(v.summaryRu)}</span>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center">
+                <a class="pill-btn" href="${escapeHtml(v.liveUrl)}" target="_blank" rel="noopener noreferrer">Открыть персонажа на poe.ninja ↗</a>
+                <button type="button" class="pill-btn ghost" data-select-variant="endgame">Открыть сборку «Эндгейм»</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
     if (v.equipmentSet === "wip") {
       return `
         <div role="tabpanel" id="eq-panel-${v.id}" data-variant-panel="${v.id}" ${hiddenAttr}>
@@ -618,15 +635,20 @@ function renderEquipmentSection() {
           <div class="flasks-row">
             ${eq.jewels
               .map((j) => {
-                const ttKey = registerTooltip({
-                  ru: j.ru,
-                  en: j.en,
-                  kind: "jewel",
-                  desc: j.note,
-                  poe2db: j.poe2db || "",
-                });
+                const ttKey =
+                  j.glossaryId && GLOSSARY[j.glossaryId]
+                    ? registerGlossaryTooltip(j.glossaryId)
+                    : registerTooltip({
+                        ru: j.ru,
+                        en: j.en,
+                        kind: "jewel",
+                        desc: j.note,
+                        poe2db: j.poe2db || "",
+                      });
+                const rarityCls = j.rarity ? ` rarity-${j.rarity}` : "";
+                const searchAttr = j.glossaryId ? ` data-search-id="eq-${escapeHtml(j.glossaryId)}"` : "";
                 return `
-                  <button type="button" class="flask-card" data-tt="${ttKey}">
+                  <button type="button" class="flask-card${rarityCls}" data-tt="${ttKey}"${searchAttr}>
                     <span class="flask-name">${escapeHtml(j.ru)}</span>
                     <span class="flask-note">${escapeHtml(j.note)}</span>
                   </button>
@@ -723,6 +745,22 @@ function renderSkillsSection() {
     const hiddenAttr = isSelected ? "" : 'hidden="until-found"';
 
     if (!v.skills.length) {
+      if (v.liveUrl) {
+        return `
+          <div role="tabpanel" id="sk-panel-${v.id}" data-variant-panel="${v.id}" ${hiddenAttr}>
+            <div class="panel-inner">
+              <div class="wip-placeholder">
+                <strong>Актуальные камни персонажа Ronarray доступны в реальном времени на poe.ninja.</strong>
+                <span>${escapeHtml(v.skillNotesRu[0] || v.summaryRu)}</span>
+                <div style="display:flex; flex-wrap:wrap; gap:8px; justify-content:center">
+                  <a class="pill-btn" href="${escapeHtml(v.liveUrl)}" target="_blank" rel="noopener noreferrer">Смотреть камни на poe.ninja ↗</a>
+                  <button type="button" class="pill-btn ghost" data-select-variant="endgame">Открыть камни «Эндгейм»</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }
       return `
         <div role="tabpanel" id="sk-panel-${v.id}" data-variant-panel="${v.id}" ${hiddenAttr}>
           <div class="panel-inner">
@@ -1196,7 +1234,8 @@ function buildSearchIndex() {
             return (
               weaponItems.some((w) => w?.glossaryId === id) ||
               eq.slots?.some((s) => s.glossaryId === id) ||
-              eq.flasks?.some((f) => f.glossaryId === id)
+              eq.flasks?.some((f) => f.glossaryId === id) ||
+              eq.jewels?.some((j) => j.glossaryId === id)
             );
           }).map((v) => v.id)
         : [];
